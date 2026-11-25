@@ -1,0 +1,114 @@
+@import "tailwindcss";
+
+@theme {
+  --color-night-950: #070a10;
+  --color-night-900: #0b101a;
+  --color-night-850: #101725;
+  --color-night-800: #151e2e;
+  --color-night-700: #1e2a3d;
+  --color-line: #253247;
+  --color-fog-100: #f4f7fb;
+  --color-fog-200: #dce3ed;
+  --color-fog-300: #c7d1de;
+  --color-fog-400: #9dabbe;
+  --color-fog-500: #7d8ba1;
+  --color-aqua-400: #4fe0c8;
+  --color-aqua-300: #83f0dc;
+  --color-coral-400: #ff7286;
+  --color-amber-300: #ffc46b;
+
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --font-sans: "Segoe UI", Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+
+  --shadow-lift: 0 18px 48px rgba(0, 0, 0, 0.38);
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-night-950);
+  color: var(--color-fog-100);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-aqua-400);
+  color: var(--color-night-950);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-aqua-400);
+  outline-offset: 3px;
+  border-radius: 3px;
+}
+
+.field-control {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--color-line);
+  background-color: var(--color-night-850);
+  color: var(--color-fog-100);
+  padding: 0 14px;
+  font-size: 14px;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.field-control::placeholder {
+  color: var(--color-fog-500);
+}
+
+.field-control:hover {
+  border-color: #33445f;
+}
+
+.field-control:focus {
+  border-color: var(--color-aqua-400);
+  box-shadow: 0 0 0 3px rgba(79, 224, 200, 0.14);
+  outline: none;
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #111a28 25%, #1b2637 50%, #111a28 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  to { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .skeleton { animation: none; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* MapLibre overrides: keep the map visually quiet next to the event cards. */
+.maplibregl-map { font-family: var(--font-sans); }
+.maplibregl-ctrl-group {
+  background: var(--color-night-800) !important;
+  border: 1px solid var(--color-line);
+}
+.maplibregl-ctrl-group button + button { border-top-color: var(--color-line) !important; }
+.maplibregl-ctrl-icon { filter: invert(0.85); }
+.maplibregl-popup-content {
+  background: var(--color-night-850) !important;
+  color: var(--color-fog-100) !important;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  padding: 12px !important;
+  box-shadow: var(--shadow-lift);
+}
+.maplibregl-popup-tip { border-top-color: var(--color-night-850) !important; }
