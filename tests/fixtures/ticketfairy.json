@@ -1,0 +1,88 @@
+[
+ {
+  "url": "https://www.ticketfairy.com/event/-intimate-anjunadeep-ep-release",
+  "displayName": "Nightvibe pres. Intimate | Anjunadeep EP Release Party",
+  "shortDescription": "Join our whatsapp group to stay connected with future events & announcements: https://chat.whatsapp.com/LZcyJ0zmhYCBHGI78W4dPG\n\nINCOMING DELHI — Intimate returns to Summer House with a very special Christmas Edition, featuring two Anjunadeep favourites, as we celebrate the Anjunadeep release of Parallel Voices' brand-new EP, Everglow.\n\nTo close out our year, join us for one last dance as Anjunadeep aces Parallel Voices (Hyderabad) and Weird Sounding Dude (Bangalore) debut a very special back-to-back, for the 82nd edition of Intimate — our monthly residency and the longest-running night in Summer House history, going strong since 2018. Between them, they have received support from some of the biggest names in electronic music, including Above & Beyond, James Grant, John Digweed, Hernán Cattáneo, Marsh and many more.\n\nJoining them is Delhi's own rising star Maurya, alongside Aruverse, marking a long-awaited return with the opening set.\n\nIn association with Simba & Cashmir Vodka ð»ð¸\n\nð Date & Time: Friday, 25th December | 9 PM onwards\nð Venue: Summer House Cafe, Delhi\nð Entry: Free via guest list registration\n\nENTRY GUIDELINES:\n- Solo males not allowed (to maintain a balanced gender ratio)\n- Mixed groups, couples, and solo/group female entries preferred\n- Venue reserves the right of admission (entry subject to profile-based screening).\n\nð Guest list registration is mandatory and will be checked at the gate. Register below to secure your spot.\n\nGot a query? DM us @nightvibe_ on Instagram.",
+  "eventTypes": [
+   "clubShow"
+  ],
+  "startingPrice": null,
+  "startDate": "2026-12-25T21:00:00+05:30",
+  "hideDate": false,
+  "endDate": "2026-12-26T01:30:00+05:30",
+  "timezone": "Asia/Calcutta",
+  "imageURL": "https://www.ticketfairy.com/uploaded/thumbnails/db_file_img_222905_600xauto.png",
+  "venue": {
+   "name": "Summer House Delhi",
+   "country": "in",
+   "state": "Delhi",
+   "city": "New Delhi",
+   "hidden": false,
+   "googlePlaceId": "ChIJ_V7EJA3iDDkRLLZLS6dJ4KE",
+   "latitude": "28.5522262",
+   "longitude": "77.2038292",
+   "postalCode": "110016",
+   "street": "Sri Aurobindo Marg",
+   "streetNumber": null
+  }
+ },
+ {
+  "url": "https://www.ticketfairy.com/event/bangaloremassive059",
+  "displayName": "DnBIndia x Social pres. #BangaloreMassive 059 | XMass Sesh!",
+  "shortDescription": "DnBIndia & Social present #BangaloreMassive 059 ~ XMass Sesh!\n\n• THE UNTITLED ONE\n• TOZZA B (FR)\n• HELLKITTY b2b ABSYNTH\n• NAC N CHEEZE\n• SINHATRA\n• AB42\n\nEMCEES FTN: KING SINISTER\n\n• CLUB RULES APPLY. COVER CHARGES APPLICABLE.\n• THIS IS A 21+ SHOW. ID CHECKS ARE MANDATORY.\n• WE FOLLOW STRICT ADHERENCE TO ZERO TOLERANCE ON DRUGS & PROHIBITED SUBSTANCES.\n\n-------------------------------------------------------------------------------------------------------",
+  "eventTypes": [
+   "concert",
+   "clubShow"
+  ],
+  "startingPrice": {
+   "amount": "499.00",
+   "currency": "INR",
+   "amountIncludingFees": "548.90"
+  },
+  "startDate": "2026-12-25T19:00:00+05:30",
+  "hideDate": false,
+  "endDate": "2026-12-26T00:30:00+05:30",
+  "timezone": "Asia/Calcutta",
+  "imageURL": "https://www.ticketfairy.com/uploaded/thumbnails/db_file_img_222410_600xauto.jpg",
+  "venue": {
+   "name": "Indiranagar Social",
+   "country": "in",
+   "state": "Karnataka",
+   "city": "Bengaluru",
+   "hidden": false,
+   "googlePlaceId": "ChIJr1xXjN8XrjsRZWB3rrZtEn4",
+   "latitude": "12.9707654",
+   "longitude": "77.6476266",
+   "postalCode": "560075",
+   "street": "80 Feet Road",
+   "streetNumber": null
+  }
+ },
+ {
+  "url": "https://www.ticketfairy.com/event/gastronomy-dinner-buffet-at-atlantis-the-royal-including-premium-water-70949",
+  "displayName": "Gastronomy Dinner Buffet at Atlantis the Royal - Including premium water",
+  "shortDescription": "Gastronomy offers an unforgettable culinary experience with its diverse international menu. \r\n\r\nFrom the freshest seafood to the juiciest cuts of meat and decadent desserts, every dish is crafted with utmost care and attention to detail, bursting with flavour in every bite. \r\nThe restaurant's elegant decor and stunning atmosphere make it the perfect destination for a family outing, romantic dinner, or night out with friends.\r\n \r\nCome and join us for a feast of food at Gastronomy, where every dish is a masterpiece and every bite is a delight.",
+  "eventTypes": [
+   "experience"
+  ],
+  "startingPrice": null,
+  "startDate": "2023-11-15T00:00:00+04:00",
+  "hideDate": false,
+  "endDate": "2027-01-31T23:59:00+04:00",
+  "timezone": "Asia/Dubai",
+  "imageURL": "https://www.ticketfairy.com/uploaded/thumbnails/db_file_img_224052_600xauto.jpg",
+  "venue": {
+   "name": "Gastronomy",
+   "country": "ae",
+   "state": null,
+   "city": "Dubai",
+   "hidden": false,
+   "googlePlaceId": null,
+   "latitude": "25.13905570",
+   "longitude": "55.12796620",
+   "postalCode": null,
+   "street": null,
+   "streetNumber": null
+  }
+ }
+]

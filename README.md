@@ -1,119 +1,78 @@
 # LIVEWORLD
 
-A dark, mobile-first events discovery site built with Next.js App Router and TypeScript. It shows only real listings returned by the official Ticketmaster Discovery API and sends visitors to Ticketmaster through the tracked event URL supplied by the API.
+What's on across India. Gigs, comedy, theatre, film and talks, from real listings that update every day.
 
-## What is built
-
-**Phase 1 — complete**
-
-- "Happening tonight around the world" home view, grouped by city and time zone, with venue-local date/time.
-- URL-driven filters: category (music, sports, arts, family), date, city, two-letter country code, and free-text search.
-- Event cards with image fallbacks, status badges (`Live now`, `Tonight`, `Upcoming`), published price ranges when present, and a tracked "Buy tickets" link that opens in a new tab.
-- Dedicated event URLs, SEO metadata, Open Graph tags, and JSON-LD `Event` structured data.
-- Loading skeletons, friendly empty/error states, skip link, visible focus rings, high-contrast dark palette, and reduced-motion support.
-- Affiliate disclosure in the footer and next to every buy button.
-
-**Phase 2 — complete**
-
-- Optional `Map` view with lazy-loaded MapLibre GL JS, clustered markers, and a click-to-open preview card with a tracked buy button.
-- Free CARTO/OpenStreetMap raster basemap with attribution; no map API key required.
-- Manual "Switch to list" control plus automatic list fallback if WebGL or the map library fails to load.
-
-## Requirements
-
-- Node.js 20+ (developed and built with Node 26).
-- A Ticketmaster Discovery API key from [developer.ticketmaster.com](https://developer.ticketmaster.com/).
-- An Impact publisher account for affiliate attribution.
-
-## Local setup
+It runs without any API key. Adding an AllEvents key fills in the large cities.
 
 ```bash
-cd liveworld
 npm install
-cp .env.example .env.local
-npm run dev
+npm run dev      # http://localhost:3000
 ```
 
-Open `http://localhost:3000`. Without a key, the site renders a clear configuration error instead of fake events.
+## What it does
 
-### Environment variables
+- **India map.** Drag through the next three weeks and see which cities have shows on each day.
+- **Guide.** Shows grouped by city, soonest first. Filter by date, type or city, or search an artist, show or venue.
+- **Street map.** Every show with a known position.
+- **Event pages.** Time, place, price in rupees, ticket link, calendar file and share button.
 
-| Variable | Scope | Required | Purpose |
+## Where the data comes from
+
+| Source | Covers | Key | Refreshed |
 | --- | --- | --- | --- |
-| `TICKETMASTER_API_KEY` | Server only | Yes | Discovery API key. Never prefix with `NEXT_PUBLIC_` and never import it into a client component. |
-| `NEXT_PUBLIC_SITE_URL` | Public | No | Canonical URL and Open Graph base. Defaults to `VERCEL_URL` on Vercel, otherwise `http://localhost:3000`. |
+| [AllEvents](https://developer.allevents.in) | Concerts, comedy and theatre in 8 large cities | Yes | Daily |
+| [Ticket Fairy](https://www.ticketfairy.com/developers) | Club nights and festivals | None | Hourly |
+| [Bangalore International Centre](https://bangaloreinternationalcentre.org) | Music, film and talks | None | Hourly |
+| [Museum of Goa](https://museumofgoa.com) | Film, talks and workshops | None | Hourly |
 
-`.env.local` is gitignored. Do not commit real keys.
+Without the key, expect a short list, mostly in Bengaluru, Goa and Delhi.
 
-## Connecting affiliate tracking
+### AllEvents credits
 
-Ticketmaster's affiliate program runs through Impact. The required sequence is:
+The free trial is 100 credits, given once. The site makes one call per city per day, so 8 by default. At one credit a call, as in the AllEvents documentation, a trial lasts about 12 days. After that, choose a paid plan or remove the key. Fewer cities in `ALLEVENTS_CITIES` use fewer credits. Set the key only for Production in Vercel, so previews do not spend it.
 
-1. Register with the Ticketmaster affiliate program and get an Impact publisher ID.
-2. In the Ticketmaster Developer Portal, open **Edit Profile** and add that Impact publisher ID to your account.
-3. Ticketmaster then adds Impact click tracking automatically to event URLs returned by the Discovery API and Feed.
-4. Add the same API key to this app. Because the app always links to the `url` field returned by Ticketmaster, the tracked destination is used as-is — no rewriting, shortening, or scraping.
+Their terms ask for the "Data from AllEvents" link and the untouched event links. Both are built in, so keep them.
 
-**Verification step:** after connecting the publisher ID, call `GET /api/events?date=tonight` or open an event page and inspect the buy-link destination for the Impact tracking parameters. This cannot be verified in the repository until a real key and linked publisher ID are supplied.
+### How it stays fresh
 
-## Commands
+- Feeds that are out of date are downloaded again on the next visit.
+- On Vercel, a daily job calls `/api/status`, so the data also refreshes on days with no visitors.
+- If a feed fails, its last good copy stays up. With no copy, the page says a source is missing.
+- `/api/status` shows the health, size and age of each feed.
+
+### Rules for listings
+
+- Nothing is invented. A missing price or image stays missing.
+- Exhibitions and anything longer than two days are left out.
+- "Tonight" runs from 4 PM, and past midnight until 5 AM.
+- City names are unified: Bangalore is Bengaluru, New Delhi is Delhi.
+
+### Add a venue
+
+Many Indian venues run The Events Calendar on WordPress, which has a public feed. If `https://<site>/wp-json/tribe/events/v1/events` answers with JSON, add the venue to `src/lib/sources/venues.ts`, `sources/info.ts`, `events.ts`, the `SourceId` type, and its image host to `next.config.ts`.
+
+## The map border
+
+Both maps use Natural Earth's Indian view of the national border. Street tiles draw borders differently, so they load only at city zoom, with no national border in view.
+
+## Deploy
+
+Import the repository in Vercel and deploy. No settings are required. Add `ALLEVENTS_API_KEY` when you have one. `vercel.json` holds the daily job.
+
+## Code map
+
+```
+src/lib/sources/   one file per kind of feed: download it and turn it into one shape
+src/lib/events.ts  merges the feeds, caches them, runs searches
+src/lib/india.ts   cities and the map projection
+src/lib/time.ts    time zones, "tonight" and "this weekend"
+src/components/    interface
+src/app/           pages, API routes, sitemap, share image
+tests/             unit tests, using trimmed copies of real responses
+```
 
 ```bash
-npm run dev        # local development
-npm run typecheck  # TypeScript strict check
-npm run lint       # ESLint (Next.js core web vitals + TypeScript)
-npm run build      # production build
-npm start          # serve the production build
+npm run check    # types, lint, tests and a production build
 ```
 
-## How data flows
-
-```
-Browser → Next.js server component / route handler → Ticketmaster Discovery API
-        ← typed, normalized events (no key in browser)
-```
-
-- `src/lib/ticketmaster.ts` is marked `server-only` and is the only place that reads the API key.
-- `src/lib/normalize.ts` maps raw API fields into a small typed `LiveEvent` model. Missing images, prices, venues, and coordinates become `null` and are rendered as "not published" rather than invented.
-- Every upstream `fetch` uses `next: { revalidate: 420, tags: ["ticketmaster"] }`. Route handlers also send `s-maxage=420, stale-while-revalidate=600` so CDN and data caches agree on roughly seven minutes.
-- Vercel Custom Metrics (`ticketmaster.request`, `ticketmaster.duration_ms`) record upstream outcome and latency when deployed; locally they are safely ignored.
-- `/api/events` and `/api/events/[id]` expose the same normalized data as JSON for debugging or future clients.
-
-### "Tonight" semantics
-
-Tonight means **tonight at the venue**, not tonight in the visitor's time zone. The upstream query uses a generous 48-hour UTC window, then filters by each event's `dates.start.localDate` compared to today in `dates.timezone`. This avoids missing a show that is "tonight" in Sydney while it is already tomorrow for the server.
-
-## Deploying to Vercel
-
-1. Push this folder to a Git repository and import it as a new Vercel project.
-2. Framework preset: Next.js. Build command: `npm run build`. Output: detected automatically.
-3. Add `TICKETMASTER_API_KEY` to Production, Preview, and Development environments under **Project Settings → Environment Variables**.
-4. Optionally set `NEXT_PUBLIC_SITE_URL` to the final public domain (for example `https://liveworld.example`).
-5. Deploy. Preview deployments use the same server-side key; it is never embedded in the client bundle.
-6. After the first production deploy, confirm a tracked buy link as described above and run Lighthouse on a throttled mobile profile.
-
-No database is required. Node.js runtime is used for all dynamic routes; no Edge runtime flags are set.
-
-## Design notes
-
-- Tailwind CSS v4 theme tokens in `src/app/globals.css`.
-- System font stacks avoid network font requests for fast first paint.
-- Images use `next/image` with remote patterns limited to Ticketmaster image hosts.
-- Map code is imported dynamically inside `useEffect`, so MapLibre GL JS never blocks the initial page render.
-
-## Ethics and data policy
-
-- Only the official Ticketmaster Discovery API is used. No Eventbrite scraping, no HTML scraping, and no third-party event aggregators.
-- No event, image, venue, or price is fabricated. If Ticketmaster omits a field, the UI says so.
-- Ticket prices and availability change frequently; the ticket page is always the source of truth.
-
-## Unverified / to confirm with real credentials
-
-These items cannot be proven from the repository alone and should be checked after setup:
-
-1. **API key validity and market coverage** — no key was provided, so no live response has been inspected. Ticketmaster coverage in your specific country may be limited or absent.
-2. **Impact attribution** — the publisher ID has not been connected, so tracked URLs have not been observed.
-3. **Lighthouse mobile score ≥ 90** — not measured without a deployed build; the map is lazy-loaded to protect the initial load.
-4. **Map tile service fair-use limits at scale** — CARTO/OpenStreetMap tiles are attribution-bearing and free for typical use, but a high-traffic deployment should evaluate a dedicated tile provider.
-5. **Upstream image host coverage** — `next/image` allows `**.ticketm.net`; if a response uses another host, that image will fall back to the generated placeholder. Widen `remotePatterns` only for hosts actually returned by your API key.
-6. **Map interaction with live coordinates** — the map compiles and has a tested fallback path, but clustering and popups have not been exercised against a real keyed response.
+Built with Next.js, React, TypeScript, Tailwind CSS and MapLibre GL.

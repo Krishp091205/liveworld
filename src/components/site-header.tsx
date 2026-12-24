@@ -1,50 +1,22 @@
 import Link from "next/link";
 
-const links = [
-  { href: "/?date=tonight", label: "Tonight" },
-  { href: "/?date=week", label: "Upcoming" },
-  { href: "/?view=map", label: "World map" },
-];
-
 export function SiteHeader() {
   return (
-    <header className="sticky top-0 z-40 border-b border-line/80 bg-night-950/85 backdrop-blur-xl">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="group flex items-center gap-3 rounded-md" aria-label="LIVEWORLD home">
-          <span className="relative grid h-8 w-8 place-items-center rounded-full border border-aqua-400/60">
-            <span className="h-3.5 w-3.5 rounded-full bg-aqua-400/20 ring-1 ring-aqua-400" />
-            <span className="absolute inset-0 animate-ping rounded-full border border-aqua-400/20 motion-reduce:animate-none" />
-          </span>
-          <span className="text-[15px] font-semibold tracking-[0.18em]">LIVEWORLD</span>
+    <header className="bg-ink text-paper on-night">
+      <div className="mx-auto flex min-h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+        <Link href="/" className="poster inline-flex min-h-11 items-center gap-2.5 text-[1.375rem]" aria-label="LIVEWORLD home">
+          <svg viewBox="0 0 32 32" className="h-7 w-7" aria-hidden="true">
+            <circle cx="16" cy="16" r="15" fill="#f7fafb" />
+            <path d="M16 1a15 15 0 0 1 0 30c5-4 7-9 7-15s-2-11-7-15Z" fill="#1f3a68" />
+            <circle cx="24" cy="12" r="3.5" fill="#ffb938" />
+          </svg>
+          LIVEWORLD
         </Link>
-
-        <nav aria-label="Primary" className="ml-auto hidden items-center gap-1 sm:flex">
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="rounded-lg px-3 py-2 text-sm text-fog-400 transition-colors hover:bg-night-800 hover:text-fog-100"
-            >
-              {link.label}
-            </Link>
-          ))}
+        <nav aria-label="Main" className="flex">
+          <Link href="/?view=map" className="inline-flex min-h-11 items-center px-3 font-semibold underline-offset-4 hover:underline">Map</Link>
+          <a href="#sources" className="inline-flex min-h-11 items-center pl-3 font-semibold underline-offset-4 hover:underline">Sources</a>
         </nav>
-
-        <a
-          href="#affiliate-disclosure"
-          className="ml-auto rounded-lg border border-line px-3 py-2 text-xs text-fog-400 transition-colors hover:border-aqua-400/60 hover:text-fog-100 sm:ml-0"
-        >
-          How we make money
-        </a>
       </div>
-
-      <nav aria-label="Primary mobile" className="flex gap-1 overflow-x-auto border-t border-line/60 px-4 py-2 sm:hidden">
-        {links.map((link) => (
-          <Link key={link.href} href={link.href} className="whitespace-nowrap rounded-lg px-3 py-1.5 text-sm text-fog-400">
-            {link.label}
-          </Link>
-        ))}
-      </nav>
     </header>
   );
 }

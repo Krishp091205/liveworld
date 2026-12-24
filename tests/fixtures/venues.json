@@ -1,0 +1,79 @@
+{
+ "bic": [
+  {
+   "id": 99035,
+   "url": "https://bangaloreinternationalcentre.org/event/afterlives-of-bach-tracking-his-influence-down-to-the-present-day/",
+   "title": "Afterlives of Bach: Tracking His Influence Down to the Present Day",
+   "excerpt": "",
+   "image": {
+    "url": "https://bangaloreinternationalcentre.org/wp-content/uploads/2026/12/Thumbnail_AoBv1-comp.jpg"
+   },
+   "all_day": false,
+   "start_date": "2027-01-05 18:30:00",
+   "end_date": "2027-01-05 20:00:00",
+   "timezone": "Asia/Kolkata",
+   "cost": "",
+   "categories": [
+    {
+     "name": "Culture"
+    },
+    {
+     "name": "Heritage"
+    },
+    {
+     "name": "History"
+    },
+    {
+     "name": "Music"
+    }
+   ],
+   "venue": {
+    "venue": "Bangalore International Centre"
+   }
+  }
+ ],
+ "mog": [
+  {
+   "id": 7608,
+   "url": "https://museumofgoa.com/program/film-screening-no-fathers-in-kashmir/",
+   "title": "Film Screening: No Fathers in Kashmir",
+   "excerpt": "",
+   "image": {
+    "url": "https://museumofgoa.com/wp-content/uploads/2026/12/27-Dec-2026_WB-scaled.png"
+   },
+   "all_day": false,
+   "start_date": "2026-12-27 11:30:00",
+   "end_date": "2026-12-27 13:00:00",
+   "timezone": "UTC+0",
+   "cost": "Free",
+   "categories": [
+    {
+     "name": "MOG Sundays"
+    }
+   ],
+   "venue": []
+  },
+  {
+   "id": 7708,
+   "url": "https://museumofgoa.com/program/foil-embossing-workshop/",
+   "title": "Foil Embossing Workshop",
+   "excerpt": "",
+   "image": {
+    "url": "https://museumofgoa.com/wp-content/uploads/2026/12/CAS-WEBSITE-2026-.png"
+   },
+   "all_day": false,
+   "start_date": "2026-12-27 16:00:00",
+   "end_date": "2026-12-27 18:00:00",
+   "timezone": "UTC+0",
+   "cost": "₹600",
+   "categories": [
+    {
+     "name": "Workshops"
+    }
+   ],
+   "venue": {
+    "venue": "Children’s Art Studio"
+   }
+  }
+ ]
+}

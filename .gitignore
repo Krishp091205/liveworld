@@ -7,3 +7,4 @@ out/
 .env.production.local
 *.tsbuildinfo
 .DS_Store
+public/maplibre-gl-worker.mjs

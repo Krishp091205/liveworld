@@ -1,80 +1,68 @@
-import { todayInTimezone } from "./format";
-import type { CategoryKey, DateFilter, Filters, LiveEvent, SearchOptions } from "./types";
+import { fold } from "./text";
+import type { CategoryKey, DateFilter, Filters, LiveEvent } from "./types";
 
 type RawParams = Record<string, string | string[] | undefined>;
 
+export const CATEGORIES: Array<{ value: CategoryKey; label: string }> = [
+  { value: "music", label: "Music" },
+  { value: "comedy", label: "Comedy" },
+  { value: "stage", label: "Stage & film" },
+  { value: "talks", label: "Talks & workshops" },
+  { value: "family", label: "Family" },
+  { value: "sports", label: "Sport" },
+];
+
+export const DATES: Array<{ value: DateFilter; label: string }> = [
+  { value: "any", label: "Next 30 days" },
+  { value: "tonight", label: "Tonight" },
+  { value: "weekend", label: "This weekend" },
+  { value: "week", label: "Next 7 days" },
+];
+
+export const PAGE_SIZE = 40;
+const MAX_SHOWN = 400;
+
 function first(value: string | string[] | undefined): string {
-  return Array.isArray(value) ? (value[0] ?? "") : (value ?? "");
-}
-
-function pad(value: number): string {
-  return String(value).padStart(2, "0");
-}
-
-function isoDay(date: Date): string {
-  return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
+  return (Array.isArray(value) ? (value[0] ?? "") : (value ?? "")).trim();
 }
 
 export function parseFilters(params: RawParams): Filters {
   const category = first(params.category);
   const date = first(params.date);
-  const view = first(params.view);
-
-  const allowedCategories: CategoryKey[] = ["music", "sports", "arts", "family"];
-  const allowedDates: DateFilter[] = ["tonight", "weekend", "week", "any"];
+  const show = Number.parseInt(first(params.show), 10);
 
   return {
     q: first(params.q).slice(0, 120),
-    category: allowedCategories.includes(category as CategoryKey) ? (category as CategoryKey) : "",
-    date: allowedDates.includes(date as DateFilter) ? (date as DateFilter) : "tonight",
+    category: CATEGORIES.some((item) => item.value === category) ? (category as CategoryKey) : "",
+    date: DATES.some((item) => item.value === date) ? (date as DateFilter) : "any",
     city: first(params.city).slice(0, 80),
-    country: first(params.country).slice(0, 2).toUpperCase(),
-    view: view === "map" ? "map" : "list",
+    view: first(params.view) === "map" ? "map" : "list",
+    show: Number.isFinite(show) ? Math.min(Math.max(show, PAGE_SIZE), MAX_SHOWN) : PAGE_SIZE,
   };
 }
 
-/** Build the upstream query. Date windows use UTC; local-day checks happen after normalization. */
-export function toSearchOptions(filters: Filters, now = new Date()): SearchOptions {
-  const options: SearchOptions = {
-    keyword: filters.q || undefined,
-    city: filters.city || undefined,
-    country: filters.country || undefined,
-    category: filters.category || undefined,
-    size: 100,
-    sort: "date,asc",
-  };
-
-  if (filters.date === "any") return options;
-
-  const start = new Date(now);
-  start.setUTCHours(0, 0, 0, 0);
-
-  if (filters.date === "tonight") {
-    options.from = now.toISOString();
-    options.to = new Date(now.getTime() + 48 * 60 * 60 * 1000).toISOString();
-    return options;
-  }
-
-  if (filters.date === "weekend") {
-    const daysUntilFriday = (5 - start.getUTCDay() + 7) % 7;
-    start.setUTCDate(start.getUTCDate() + daysUntilFriday);
-    const end = new Date(start);
-    end.setUTCDate(end.getUTCDate() + 2);
-    end.setUTCHours(23, 59, 59, 999);
-    options.from = start.toISOString();
-    options.to = end.toISOString();
-    return options;
-  }
-
-  options.from = `${isoDay(start)}T00:00:00Z`;
-  const end = new Date(start);
-  end.setUTCDate(end.getUTCDate() + 7);
-  end.setUTCHours(23, 59, 59, 999);
-  options.to = end.toISOString();
-  return options;
+/** The address of the home page with some filters changed. Defaults are left out. */
+export function hrefFor(filters: Filters, change: Partial<Filters> = {}): string {
+  // A changed filter means a new list, so the row count starts again.
+  const next = { ...filters, show: PAGE_SIZE, ...change };
+  const params = new URLSearchParams();
+  if (next.q) params.set("q", next.q);
+  if (next.category) params.set("category", next.category);
+  if (next.date !== "any") params.set("date", next.date);
+  if (next.city) params.set("city", next.city);
+  if (next.view === "map") params.set("view", "map");
+  if (next.show > PAGE_SIZE) params.set("show", String(next.show));
+  const query = params.toString();
+  return query ? `/?${query}` : "/";
 }
 
-/** "Tonight" is judged in the venue's own time zone. */
-export function keepTonight(events: LiveEvent[], now = new Date()): LiveEvent[] {
-  return events.filter((event) => event.localDate && event.localDate === todayInTimezone(event.timezone, now));
+/** Text, city and category filters. The date is handled by matchesDate. */
+export function matchesFilters(event: LiveEvent, filters: Filters): boolean {
+  if (filters.category && event.category !== filters.category) return false;
+  if (filters.city && fold(event.city ?? "") !== fold(filters.city)) return false;
+  if (filters.q) {
+    const haystack = fold([event.name, event.venue, event.city, event.state, event.genre, ...event.attractions].filter(Boolean).join(" "));
+    return fold(filters.q).split(/\s+/).every((word) => haystack.includes(word));
+  }
+  return true;
 }
