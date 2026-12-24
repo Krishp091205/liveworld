@@ -1,121 +1,135 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { BuyButton } from "@/components/buy-button";
+import { ShareButton } from "@/components/event-actions";
 import { EventImage } from "@/components/event-image";
+import { ArrowBack, ArrowOut } from "@/components/icons";
+import { HAS_AFFILIATE } from "@/components/site-footer";
 import { ErrorState } from "@/components/states";
-import { StatusBadge } from "@/components/status-badge";
-import { formatLocalDate, formatLocalTime, formatPrice, getEventStatus } from "@/lib/format";
+import { getEventById } from "@/lib/events";
+import { countryName, formatLocalDate, formatLocalTime, formatPrice, getEventStatus, timeIn } from "@/lib/format";
 import { eventJsonLd, siteUrl } from "@/lib/seo";
-import { getEventById } from "@/lib/ticketmaster";
+import { SOURCES } from "@/lib/sources/info";
+import { wallClock } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
 
 type PageProps = { params: Promise<{ id: string }> };
 
+/** Metadata and the page share one lookup. */
+const load = cache(async (id: string) => getEventById(id));
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { id } = await params;
-  const result = await getEventById(id);
-  if (!result.ok) return { title: "Event unavailable" };
-
-  const event = result.event;
-  const description = [
-    `${event.name} at ${event.venue ?? "a venue to be announced"}`,
-    event.city ? ` in ${event.city}` : "",
-    event.localDate ? ` on ${formatLocalDate(event.localDate)}` : "",
-    event.localTime ? ` at ${formatLocalTime(event.localTime)} local time` : "",
-    ". Event details supplied by Ticketmaster.",
-  ].join("");
-
-  const url = `${siteUrl()}/events/${encodeURIComponent(event.id)}`;
+  const result = await load((await params).id);
+  if (!result.ok) return { title: "Event not available", robots: { index: false } };
+  const { event } = result;
+  const description = `${event.name}${event.venue ? ` at ${event.venue}` : ""}${event.city ? `, ${event.city}` : ""}. ${formatLocalDate(event.localDate, "long")}, ${formatLocalTime(event.localTime)} local time.`;
+  const url = `/events/${encodeURIComponent(event.id)}`;
   return {
-    title: `${event.name}${event.city ? ` in ${event.city}` : ""}`,
+    title: event.city ? `${event.name}, ${event.city}` : event.name,
     description,
     alternates: { canonical: url },
-    openGraph: {
-      type: "article",
-      title: event.name,
-      description,
-      url,
-      images: event.imageUrl ? [{ url: event.imageUrl }] : undefined,
-    },
+    openGraph: { type: "article", title: event.name, description, url, ...(event.imageUrl ? { images: [event.imageUrl] } : {}) },
     twitter: { card: "summary_large_image" },
   };
 }
 
 export default async function EventPage({ params }: PageProps) {
   const { id } = await params;
-  const result = await getEventById(id);
-
+  const result = await load(id);
   if (!result.ok) {
-    if (result.error.status === 404 || result.error.status === 400) notFound();
-    return <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6"><ErrorState title={result.error.title} detail={result.error.detail} /></div>;
+    if (result.error.status === 404) notFound();
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <ErrorState title={result.error.title} detail={result.error.detail} retry={`/events/${id}`} />
+      </div>
+    );
   }
 
-  const event = result.event;
-  const status = getEventStatus(event);
-  const price = formatPrice(event.priceRange);
+  const { event } = result;
+  const now = new Date();
+  const source = SOURCES[event.source];
+  const live = getEventStatus(event, now) === "live";
+  const off = event.statusCode === "postponed" ? "Postponed" : /^cancel/.test(event.statusCode ?? "") ? "Cancelled" : null;
+  const price = formatPrice(event);
+  const until = event.endDate ? formatLocalTime(wallClock(new Date(event.endDate), event.timezone).time) : null;
+  const clock = timeIn(event.timezone, now);
+  const where = [event.venue, event.city, event.state, countryName(event.countryCode)]
+    .filter((part, index, all) => part && all.indexOf(part) === index).join(", ");
+  const directions = event.coordinates
+    ? `https://www.openstreetmap.org/?mlat=${event.coordinates.lat}&mlon=${event.coordinates.lon}#map=17/${event.coordinates.lat}/${event.coordinates.lon}`
+    : null;
   const jsonLd = JSON.stringify(eventJsonLd(event, siteUrl())).replace(/</g, "\\u003c");
 
-  const details = [
-    { label: "When", value: `${formatLocalDate(event.localDate)} · ${formatLocalTime(event.localTime)}` },
-    { label: "Where", value: [event.venue, event.city, event.state, event.countryCode].filter(Boolean).join(", ") || "To be announced" },
-    { label: "Time zone", value: event.timezone ?? "Not published" },
-    { label: "Category", value: [event.segment, event.genre].filter(Boolean).join(" · ") || "Not published" },
-    { label: "Published price range", value: price ?? "Not published" },
-    { label: "Ticketmaster status", value: event.statusCode ?? "Not published" },
-  ];
-
   return (
-    <>
+    <article className="mx-auto max-w-6xl px-4 py-5 sm:px-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
-      <article className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
-        <Link href="/?date=tonight" className="text-sm text-fog-400 hover:text-aqua-300">
-          ← Back to events
-        </Link>
+      <Link
+        href={event.city ? `/?city=${encodeURIComponent(event.city)}&date=week` : "/"}
+        className="inline-flex min-h-11 items-center gap-2 font-semibold underline-offset-4 hover:underline"
+      >
+        <ArrowBack /> {event.city ? `More in ${event.city}` : "All shows"}
+      </Link>
 
-        <div className="mt-6 grid gap-8 lg:grid-cols-[1.2fr_1fr]">
-          <div className="overflow-hidden rounded-2xl border border-line bg-night-900">
-            <div className="relative aspect-[16/9]">
-              <EventImage src={event.imageUrl} name={event.name} />
-            </div>
+      <div className="mt-3 grid gap-7 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
+        <figure>
+          <div className="relative aspect-[4/3] overflow-hidden rounded-lg bg-night">
+            <EventImage src={event.imageUrl} category={event.category} sizes="(max-width: 1024px) 100vw, 600px" priority />
           </div>
+          {event.imageUrl && event.imageCredit ? (
+            <figcaption className="mt-2 text-sm text-ink-2">Photo: {event.imageCredit}</figcaption>
+          ) : null}
+        </figure>
 
-          <div className="flex flex-col">
-            <StatusBadge status={status} />
-            <h1 className="mt-4 font-display text-3xl leading-tight sm:text-4xl">{event.name}</h1>
-            {event.attractions.length ? (
-              <p className="mt-3 text-sm text-fog-400">Featuring {event.attractions.join(", ")}</p>
+        <div className="min-w-0">
+          {off || live ? (
+            <p className="mb-3 inline-block rounded bg-live px-2.5 py-1 font-bold text-white">{off ?? "On now"}</p>
+          ) : null}
+          <h1 className={`poster [overflow-wrap:anywhere] ${event.name.length > 60 ? "text-[clamp(1.875rem,4vw,2.75rem)]" : "text-[clamp(2.25rem,6vw,4rem)]"}`}>
+            {event.name}
+          </h1>
+          {event.attractions.length > 1 ? <p className="mt-3 text-lg">With {event.attractions.join(", ")}</p> : null}
+
+          <dl className="mt-6 divide-y divide-line border-y border-line">
+            <div className="py-3">
+              <dt className="text-sm text-ink-2">When</dt>
+              <dd className="mt-0.5 text-lg font-semibold">
+                {formatLocalDate(event.localDate, "long")}, {formatLocalTime(event.localTime)}{until ? ` to ${until}` : ""}
+                {clock ? <span className="block text-base font-normal text-ink-2">Venue time. It is {clock} there now.</span> : null}
+              </dd>
+            </div>
+            <div className="py-3">
+              <dt className="text-sm text-ink-2">Where</dt>
+              <dd className="mt-0.5 text-lg font-semibold">
+                {where || "To be announced"}
+                {directions ? (
+                  <a href={directions} target="_blank" rel="noopener noreferrer" className="flex min-h-8 w-fit items-center gap-1 text-base font-normal underline underline-offset-4">
+                    See on a map <ArrowOut />
+                  </a>
+                ) : null}
+              </dd>
+            </div>
+            {price ? <div className="py-3"><dt className="text-sm text-ink-2">Price</dt><dd className="mt-0.5 text-lg font-semibold">{price}</dd></div> : null}
+            {event.genre ? <div className="py-3"><dt className="text-sm text-ink-2">Type</dt><dd className="mt-0.5 text-lg font-semibold">{event.genre}</dd></div> : null}
+          </dl>
+
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a href={event.url} target="_blank" rel={`noopener noreferrer${HAS_AFFILIATE ? " sponsored" : ""}`} className="button">
+              {off ? "Check the event page" : source.action} <ArrowOut />
+            </a>
+            {event.dateTime && !off ? (
+              <a href={`/events/${encodeURIComponent(event.id)}/calendar`} className="button button-quiet">Add to calendar</a>
             ) : null}
-
-            <dl className="mt-6 divide-y divide-line rounded-2xl border border-line bg-night-900 px-5">
-              {details.map((item) => (
-                <div key={item.label} className="flex justify-between gap-6 py-3 text-sm">
-                  <dt className="shrink-0 text-fog-500">{item.label}</dt>
-                  <dd className="text-right text-fog-200">{item.value}</dd>
-                </div>
-              ))}
-            </dl>
-
-            <div className="mt-6">
-              <BuyButton url={event.url} name={event.name} />
-            </div>
+            <ShareButton title={event.name} />
           </div>
-        </div>
 
-        <section className="mt-10 rounded-2xl border border-line bg-night-900/60 p-6 text-sm leading-6 text-fog-400">
-          <h2 className="text-base font-semibold text-fog-100">About this listing</h2>
-          <p className="mt-2">
-            Every field on this page comes from the official Ticketmaster Discovery API. Times are shown exactly
-            as published for this venue&apos;s local time zone. Availability and pricing can change at any moment;
-            the ticket page linked above is the source of truth.
+          {event.description ? <p className="mt-6 max-w-prose text-pretty leading-relaxed" dir="auto">{event.description}</p> : null}
+          <p className="mt-6 text-[0.9375rem] text-ink-2">
+            Listed by {source.name}{source.licence ? ` (${source.licence})` : ""}. Times and prices can change, so check there before you go.
           </p>
-          <p className="mt-3 text-xs text-fog-500">
-            The buy button may be a tracked affiliate link. If you purchase through it, LIVEWORLD may earn a
-            commission at no additional cost to you. See the disclosure in the footer.
-          </p>
-        </section>
-      </article>
-    </>
+        </div>
+      </div>
+    </article>
   );
 }

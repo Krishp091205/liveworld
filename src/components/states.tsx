@@ -1,51 +1,34 @@
 import Link from "next/link";
 
-export function EmptyState({ message }: { message: string }) {
+export function Notice({ title, detail, children }: { title: string; detail: string; children?: React.ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dashed border-line bg-night-900/60 px-6 py-16 text-center">
-      <div className="mx-auto grid h-12 w-12 place-items-center rounded-full border border-line text-fog-400">◎</div>
-      <h2 className="mt-4 text-lg font-semibold">Nothing to show yet</h2>
-      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-fog-400">{message}</p>
-      <Link
-        href="/?date=any"
-        className="mt-6 inline-flex min-h-11 items-center rounded-lg border border-aqua-400/50 px-4 py-2 text-sm text-aqua-300 hover:bg-aqua-400/10"
-      >
-        Browse all upcoming events
-      </Link>
+    <div className="rounded-lg bg-paper px-5 py-10 sm:px-8">
+      <h2 className="poster text-3xl">{title}</h2>
+      <p className="mt-3 max-w-prose text-pretty text-ink-2">{detail}</p>
+      {children ? <div className="mt-6 flex flex-wrap gap-3">{children}</div> : null}
     </div>
   );
 }
 
-export function ErrorState({ title, detail }: { title: string; detail: string }) {
+export function ErrorState({ title, detail, retry }: { title: string; detail: string; retry: string }) {
   return (
-    <div role="alert" className="rounded-2xl border border-coral-400/30 bg-coral-400/5 px-6 py-16 text-center">
-      <div className="mx-auto grid h-12 w-12 place-items-center rounded-full border border-coral-400/40 text-coral-400">!</div>
-      <h2 className="mt-4 text-lg font-semibold">{title}</h2>
-      <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-fog-300">{detail}</p>
-      <a
-        href="https://developer.ticketmaster.com/products-and-docs/apis/getting-started/"
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-6 inline-flex min-h-11 items-center rounded-lg border border-line px-4 py-2 text-sm text-fog-200 hover:border-aqua-400/50"
-      >
-        Ticketmaster API setup ↗
-      </a>
+    <div role="alert">
+      <Notice title={title} detail={detail}>
+        {/* A plain link forces a fresh request. */}
+        <a href={retry} className="button">Try again</a>
+        <Link href="/" className="button button-quiet">Tonight&apos;s shows</Link>
+      </Notice>
     </div>
   );
 }
 
-export function CardSkeletons({ count = 6 }: { count?: number }) {
+export function RowSkeletons({ count = 5 }: { count?: number }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-hidden="true">
+    <div className="rounded-lg bg-paper" aria-hidden="true">
       {Array.from({ length: count }, (_, index) => (
-        <div key={index} className="overflow-hidden rounded-2xl border border-line bg-night-900">
-          <div className="skeleton aspect-[16/9]" />
-          <div className="space-y-3 p-5">
-            <div className="skeleton h-4 w-3/4 rounded" />
-            <div className="skeleton h-3 w-1/2 rounded" />
-            <div className="skeleton h-3 w-2/3 rounded" />
-            <div className="skeleton mt-4 h-10 rounded-lg" />
-          </div>
+        <div key={index} className="grid grid-cols-[4.25rem_1fr] gap-4 border-t border-line px-4 py-4 first:border-t-0">
+          <div className="skeleton h-7" />
+          <div><div className="skeleton h-5 w-3/4" /><div className="skeleton mt-2 h-4 w-1/2" /></div>
         </div>
       ))}
     </div>

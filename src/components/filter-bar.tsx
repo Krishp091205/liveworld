@@ -1,79 +1,87 @@
+import Link from "next/link";
+import { countryName } from "@/lib/format";
+import { CATEGORIES, DATES, hrefFor } from "@/lib/queries";
+import { ticketmasterKey } from "@/lib/sources/ticketmaster";
 import type { Filters } from "@/lib/types";
 
-const categories = [
-  { value: "", label: "All categories" },
-  { value: "music", label: "Music" },
-  { value: "sports", label: "Sports" },
-  { value: "arts", label: "Arts & theatre" },
-  { value: "family", label: "Family" },
-];
-
-const dates = [
-  { value: "tonight", label: "Tonight" },
-  { value: "weekend", label: "This weekend" },
-  { value: "week", label: "Next 7 days" },
-  { value: "any", label: "Any date" },
-];
-
-export function FilterBar({ filters }: { filters: Filters }) {
+function Choice({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
   return (
-    <form action="/" method="get" className="rounded-2xl border border-line bg-night-900/80 p-4 sm:p-5">
-      <div className="grid gap-3 md:grid-cols-[2fr_1fr_1fr_1fr_1fr_auto]">
-        <label className="block">
-          <span className="mb-1.5 block text-xs font-medium text-fog-400">Search</span>
-          <input
-            className="field-control"
-            type="search"
-            name="q"
-            defaultValue={filters.q}
-            maxLength={120}
-            placeholder="Artist, team, show…"
-          />
-        </label>
-        <label className="block">
-          <span className="mb-1.5 block text-xs font-medium text-fog-400">Category</span>
-          <select className="field-control" name="category" defaultValue={filters.category}>
-            {categories.map((item) => (
-              <option key={item.value} value={item.value}>{item.label}</option>
-            ))}
-          </select>
-        </label>
-        <label className="block">
-          <span className="mb-1.5 block text-xs font-medium text-fog-400">Date</span>
-          <select className="field-control" name="date" defaultValue={filters.date}>
-            {dates.map((item) => (
-              <option key={item.value} value={item.value}>{item.label}</option>
-            ))}
-          </select>
-        </label>
-        <label className="block">
-          <span className="mb-1.5 block text-xs font-medium text-fog-400">City</span>
-          <input className="field-control" name="city" defaultValue={filters.city} maxLength={80} placeholder="Any city" />
-        </label>
-        <label className="block">
-          <span className="mb-1.5 block text-xs font-medium text-fog-400">Country</span>
-          <input
-            className="field-control uppercase"
-            name="country"
-            defaultValue={filters.country}
-            maxLength={2}
-            placeholder="e.g. US"
-            aria-describedby="country-hint"
-          />
-        </label>
-        <div className="flex items-end">
-          <button
-            type="submit"
-            className="min-h-11 w-full rounded-lg bg-fog-100 px-5 py-2 text-sm font-semibold text-night-950 transition-colors hover:bg-white md:w-auto"
-          >
-            Apply
-          </button>
-        </div>
+    <Link
+      href={href}
+      scroll={false}
+      aria-current={active ? "true" : undefined}
+      className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-md px-3.5 font-semibold transition-colors ${
+        active ? "bg-ink text-paper" : "text-ink [@media(hover:hover)]:hover:bg-paper"
+      }`}
+    >
+      {children}
+    </Link>
+  );
+}
+
+export function FilterBar({ filters, countries }: { filters: Filters; countries: string[] }) {
+  const options = countries
+    .map((code) => ({ code, name: countryName(code) ?? code }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  // Only Ticketmaster lists sport in any number.
+  const categories = CATEGORIES.filter((item) => item.value !== "sports" || ticketmasterKey() || filters.category === "sports");
+
+  return (
+    <section aria-label="Filter shows">
+      <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none]">
+        <nav aria-label="Date" className="flex gap-1">
+          {DATES.map((item) => (
+            <Choice key={item.value} href={hrefFor(filters, { date: item.value })} active={filters.date === item.value}>
+              {item.label}
+            </Choice>
+          ))}
+        </nav>
       </div>
-      <p id="country-hint" className="mt-2 text-[11px] text-fog-500">
-        Country is a two-letter code. Leave blank for worldwide.
-      </p>
-      {filters.view === "map" ? <input type="hidden" name="view" value="map" /> : null}
-    </form>
+      <div className="-mx-4 mt-1 overflow-x-auto px-4 [scrollbar-width:none]">
+        <nav aria-label="Category" className="flex gap-1">
+          {categories.map((item) => (
+            <Choice key={item.value} href={hrefFor(filters, { category: item.value })} active={filters.category === item.value}>
+              {item.label}
+            </Choice>
+          ))}
+        </nav>
+      </div>
+
+      {/* The key resets the fields when filters change from elsewhere, such as a map dot. */}
+      <form
+        key={`${filters.q}|${filters.city}|${filters.country}`}
+        action="/"
+        method="get"
+        role="search"
+        className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-end gap-3 md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_auto]"
+      >
+        <label className="col-span-2 md:col-span-1">
+          <span className="mb-1 block text-sm font-semibold">Artist, venue or city</span>
+          <input className="field" type="search" name="q" defaultValue={filters.q} maxLength={120} enterKeyHint="search" />
+        </label>
+        <label>
+          <span className="mb-1 block text-sm font-semibold">Country</span>
+          <select className="field" name="country" defaultValue={filters.country}>
+            <option value="">Anywhere</option>
+            {options.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
+          </select>
+        </label>
+        {filters.date !== "tonight" ? <input type="hidden" name="date" value={filters.date} /> : null}
+        {filters.category ? <input type="hidden" name="category" value={filters.category} /> : null}
+        {filters.view === "map" ? <input type="hidden" name="view" value="map" /> : null}
+        <button type="submit" className="button">Find shows</button>
+      </form>
+      {filters.q || filters.city || filters.country ? (
+        <p className="mt-3 flex flex-wrap items-center gap-x-4">
+          <span>
+            Showing {[filters.q && `“${filters.q}”`, filters.city, countryName(filters.country || null)].filter(Boolean).join(", ")}
+          </span>
+          <Link href={hrefFor(filters, { q: "", city: "", country: "" })} scroll={false} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+            Clear search
+          </Link>
+        </p>
+      ) : null}
+    </section>
   );
 }

@@ -1,114 +1,117 @@
 @import "tailwindcss";
+@import "@fontsource-variable/archivo/wdth.css";
 
+/* Colours come from the subject: a clear sky, the night side of the planet, and street lamps. */
 @theme {
-  --color-night-950: #070a10;
-  --color-night-900: #0b101a;
-  --color-night-850: #101725;
-  --color-night-800: #151e2e;
-  --color-night-700: #1e2a3d;
-  --color-line: #253247;
-  --color-fog-100: #f4f7fb;
-  --color-fog-200: #dce3ed;
-  --color-fog-300: #c7d1de;
-  --color-fog-400: #9dabbe;
-  --color-fog-500: #7d8ba1;
-  --color-aqua-400: #4fe0c8;
-  --color-aqua-300: #83f0dc;
-  --color-coral-400: #ff7286;
-  --color-amber-300: #ffc46b;
+  --color-sky: #e3ebef;
+  --color-paper: #f7fafb;
+  --color-line: #c2cfd8;
+  --color-ink: #0f1f3a;
+  --color-ink-2: #41526c;
+  --color-night: #14284c;
+  --color-night-2: #1f3a68;
+  --color-haze: #b9c8de;
+  --color-lamp: #ffb938;
+  --color-live: #b80f2a;
 
-  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-  --font-sans: "Segoe UI", Inter, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-
-  --shadow-lift: 0 18px 48px rgba(0, 0, 0, 0.38);
-}
-
-:root {
-  color-scheme: dark;
+  --font-sans: "Archivo Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 html {
-  scroll-behavior: smooth;
+  color-scheme: light;
+  scroll-padding-top: 5rem;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background-color: var(--color-night-950);
-  color: var(--color-fog-100);
+  background-color: var(--color-sky);
+  color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
-::selection {
-  background: var(--color-aqua-400);
-  color: var(--color-night-950);
+/* Gig-poster lettering: heavy and narrow, from the width axis of the same family. */
+.poster {
+  font-stretch: 70%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
+  text-wrap: balance;
 }
+
+a, button, select, input, summary { touch-action: manipulation; }
+
+::selection { background: var(--color-lamp); color: var(--color-ink); }
 
 :focus-visible {
-  outline: 2px solid var(--color-aqua-400);
-  outline-offset: 3px;
-  border-radius: 3px;
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+.on-night :focus-visible { outline-color: var(--color-lamp); }
+
+.button {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 18px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 1rem;
+  font-weight: 650;
+  border-radius: 6px;
+  transition: transform 140ms var(--ease-out-strong), background-color 140ms ease;
+}
+.button:active { transform: scale(0.97); }
+.button-quiet { background: transparent; color: var(--color-ink); box-shadow: inset 0 0 0 1.5px var(--color-ink); }
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover { background: var(--color-night-2); }
+  .button-quiet:hover { background: var(--color-paper); }
 }
 
-.field-control {
+.field {
   width: 100%;
   min-height: 44px;
-  border-radius: 10px;
-  border: 1px solid var(--color-line);
-  background-color: var(--color-night-850);
-  color: var(--color-fog-100);
-  padding: 0 14px;
-  font-size: 14px;
-  transition: border-color 140ms ease, box-shadow 140ms ease;
+  padding: 0 12px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  border: 1.5px solid #7b8da3;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+.field::placeholder { color: var(--color-ink-2); }
+
+/* Time slider under the night map. */
+.hours { width: 100%; height: 44px; margin: 0; background: transparent; appearance: none; cursor: pointer; }
+.hours::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: var(--color-night-2); }
+.hours::-moz-range-track { height: 6px; border-radius: 3px; background: var(--color-night-2); }
+.hours::-webkit-slider-thumb {
+  appearance: none; width: 28px; height: 28px; margin-top: -11px;
+  border: 5px solid var(--color-night); border-radius: 50%; background: var(--color-lamp);
+  box-shadow: 0 0 0 2px var(--color-lamp);
+}
+.hours::-moz-range-thumb {
+  width: 18px; height: 18px; border: 5px solid var(--color-night); border-radius: 50%;
+  background: var(--color-lamp); box-shadow: 0 0 0 2px var(--color-lamp);
 }
 
-.field-control::placeholder {
-  color: var(--color-fog-500);
-}
-
-.field-control:hover {
-  border-color: #33445f;
-}
-
-.field-control:focus {
-  border-color: var(--color-aqua-400);
-  box-shadow: 0 0 0 3px rgba(79, 224, 200, 0.14);
-  outline: none;
-}
-
-.skeleton {
-  background: linear-gradient(90deg, #111a28 25%, #1b2637 50%, #111a28 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s linear infinite;
-}
-
-@keyframes shimmer {
-  to { background-position: -200% 0; }
-}
+.skeleton { background: #d1dce3; border-radius: 6px; animation: breathe 1.4s ease-in-out infinite alternate; }
+@keyframes breathe { to { opacity: 0.55; } }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
   .skeleton { animation: none; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
 }
 
-/* MapLibre overrides: keep the map visually quiet next to the event cards. */
+/* MapLibre */
 .maplibregl-map { font-family: var(--font-sans); }
-.maplibregl-ctrl-group {
-  background: var(--color-night-800) !important;
-  border: 1px solid var(--color-line);
-}
-.maplibregl-ctrl-group button + button { border-top-color: var(--color-line) !important; }
-.maplibregl-ctrl-icon { filter: invert(0.85); }
 .maplibregl-popup-content {
-  background: var(--color-night-850) !important;
-  color: var(--color-fog-100) !important;
-  border: 1px solid var(--color-line);
-  border-radius: 12px;
-  padding: 12px !important;
-  box-shadow: var(--shadow-lift);
+  padding: 16px; border-radius: 6px; background: var(--color-paper); color: var(--color-ink);
+  box-shadow: 0 10px 30px rgb(15 31 58 / 0.3); font-size: 0.9375rem;
 }
-.maplibregl-popup-tip { border-top-color: var(--color-night-850) !important; }
+.maplibregl-popup-tip { border-top-color: var(--color-paper) !important; border-bottom-color: var(--color-paper) !important; }
+.maplibregl-popup-close-button { width: 36px; height: 36px; font-size: 20px; }
+.maplibregl-ctrl-group button { width: 40px !important; height: 40px !important; }

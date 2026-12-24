@@ -1,0 +1,152 @@
+[
+ {
+  "id": "lippupiste:21426655",
+  "name": {
+   "fi": "Nauravan Kulkurin Tarina"
+  },
+  "short_description": {
+   "fi": "Sami Keski-Vähälä NAURAVAN KULKURIN TARINA Sami Keski-Vähälän kirjoittama ja Paavo Westerbergin sovittama ja ohjaama uusi kotimainen musiikkidraama Nauravan kul"
+  },
+  "start_time": "2026-12-28T16:30:00Z",
+  "end_time": null,
+  "event_status": "EventRescheduled",
+  "info_url": {
+   "fi": "https://www.lippu.fi/artist/helsingin-kaupunginteatteri/nauravan-kulkurin-tarina-4108394/?affiliate=ADV&language=fi",
+   "sv": "https://www.lippu.fi/artist/helsingin-kaupunginteatteri/nauravan-kulkurin-tarina-4108394/?affiliate=ADV&language=sv",
+   "en": "https://www.lippu.fi/artist/helsingin-kaupunginteatteri/nauravan-kulkurin-tarina-4108394/?affiliate=ADV&language=en"
+  },
+  "offers": [
+   {
+    "is_free": false,
+    "offer_price_groups": [],
+    "description": {
+     "fi": "Tarkista hinta lippupalvelusta"
+    },
+    "info_url": {
+     "fi": "https://www.lippu.fi/event/nauravan-kulkurin-tarina-helsingin-kaupunginteatteri-suuri-nayttamo-ja-pieni-nayttamo-21426655/?affiliate=ADV&language=fi",
+     "sv": "https://www.lippu.fi/event/nauravan-kulkurin-tarina-helsingin-kaupunginteatteri-suuri-nayttamo-ja-pieni-nayttamo-21426655/?affiliate=ADV&language=sv",
+     "en": "https://www.lippu.fi/event/nauravan-kulkurin-tarina-helsingin-kaupunginteatteri-suuri-nayttamo-ja-pieni-nayttamo-21426655/?affiliate=ADV&language=en"
+    },
+    "price": null
+   }
+  ],
+  "images": [
+   {
+    "url": "https://www.lippu.fi/obj/mam/finland/b1/d5/hkt-nauravan-kulkurin-tarina-tickets_521815_4097903_222x222.jpg",
+    "license": "event_only",
+    "photographer_name": null
+   }
+  ],
+  "keywords": [
+   {
+    "id": "yso:p2625"
+   }
+  ],
+  "location": {
+   "name": {
+    "fi": "Helsingin Kaupunginteatteri",
+    "sv": "Helsingfors Stadsteater",
+    "en": "Helsinki City Theatre"
+   },
+   "address_locality": {
+    "fi": "Helsinki",
+    "sv": "Helsingfors",
+    "en": "Helsinki"
+   },
+   "position": {
+    "type": "Point",
+    "coordinates": [
+     24.942722,
+     60.181675
+    ]
+   }
+  }
+ },
+ {
+  "id": "helsinki:agrhrd26n4",
+  "name": {
+   "fi": "Leikkipuisto Hillerin joulunaika"
+  },
+  "short_description": {
+   "fi": "Aamupäivän tuokio pikkulapsiperheille, iltapäivän tuokio koululaisille.\n\nMaanantaina 28.12. klo 10 vauva-aamu ja klo 13 hamahelmiä"
+  },
+  "start_time": "2026-12-28T07:00:00Z",
+  "end_time": "2026-12-28T14:00:00Z",
+  "event_status": "EventScheduled",
+  "info_url": {
+   "fi": ""
+  },
+  "offers": [
+   {
+    "is_free": true,
+    "offer_price_groups": [],
+    "description": null,
+    "info_url": {
+     "fi": ""
+    },
+    "price": null
+   }
+  ],
+  "images": [
+   {
+    "url": "https://api.hel.fi/linkedevents/media/images/joulutonttu_apAqPPQ.jpg",
+    "license": "cc_by",
+    "photographer_name": "kuvapankki"
+   }
+  ],
+  "keywords": [
+   {
+    "id": "yso:p10727"
+   },
+   {
+    "id": "yso:p1278"
+   },
+   {
+    "id": "yso:p14004"
+   },
+   {
+    "id": "yso:p1808"
+   },
+   {
+    "id": "yso:p1947"
+   },
+   {
+    "id": "yso:p2739"
+   },
+   {
+    "id": "yso:p2771"
+   },
+   {
+    "id": "yso:p316"
+   },
+   {
+    "id": "yso:p6062"
+   },
+   {
+    "id": "yso:p916"
+   },
+   {
+    "id": "yso:p965"
+   }
+  ],
+  "location": {
+   "name": {
+    "fi": "Leikkipuisto Hilleri",
+    "sv": "Lekparken Illern",
+    "en": "Playground Hilleri"
+   },
+   "address_locality": {
+    "fi": "Helsinki",
+    "sv": "Helsingfors",
+    "en": "Helsinki"
+   },
+   "position": {
+    "type": "Point",
+    "coordinates": [
+     25.044352,
+     60.20965
+    ]
+   }
+  }
+ }
+]
