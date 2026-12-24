@@ -6,10 +6,10 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     remotePatterns: [
-      { protocol: "https", hostname: "**.ticketm.net" },
       { protocol: "https", hostname: "www.ticketfairy.com" },
-      { protocol: "https", hostname: "cdn.paris.fr" },
-      { protocol: "https", hostname: "api.hel.fi" },
+      { protocol: "https", hostname: "bangaloreinternationalcentre.org" },
+      { protocol: "https", hostname: "museumofgoa.com" },
+      { protocol: "https", hostname: "**.allevents.in" },
     ],
   },
   async headers() {

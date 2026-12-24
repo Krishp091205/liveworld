@@ -57,7 +57,7 @@ export function zonedToUtc(date: string, time: string, timeZone: string): Date {
   return new Date(asUtc - offsetAt(guess));
 }
 
-/** UTC timestamp without milliseconds. Ticketmaster rejects any other shape. */
+/** UTC timestamp without milliseconds. */
 export function isoSeconds(date: Date): string {
   return `${date.toISOString().slice(0, 19)}Z`;
 }

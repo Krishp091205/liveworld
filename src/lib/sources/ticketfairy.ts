@@ -2,7 +2,7 @@ import { cityName, safeUrl, tidy, toNumber } from "../text";
 import { usefulSlots } from "../listings";
 import type { CategoryKey, Listing } from "../types";
 
-/** Public, keyless, worldwide. Docs: https://www.ticketfairy.com/developers (120 requests a minute). */
+/** Public and keyless; asked for India only. Docs: https://www.ticketfairy.com/developers (120 requests a minute). */
 const ENDPOINT = "https://www.ticketfairy.com/api/v1/events/listing";
 const MAX_PAGES = 5;
 
@@ -37,8 +37,8 @@ const LABELS: Record<string, { category: CategoryKey; label: string }> = {
   concert: { category: "music", label: "Concert" },
   clubShow: { category: "music", label: "Club night" },
   festival: { category: "music", label: "Festival" },
-  comedyShow: { category: "arts", label: "Comedy" },
-  filmScreening: { category: "arts", label: "Film" },
+  comedyShow: { category: "comedy", label: "Comedy" },
+  filmScreening: { category: "stage", label: "Film" },
   sportsEvent: { category: "sports", label: "Sport" },
 };
 
@@ -53,6 +53,7 @@ export function normalizeTicketFairy(raw: TfEvent, now: Date): Listing | null {
   const url = safeUrl(raw.url);
   const slug = url ? new URL(url).pathname.split("/").filter(Boolean).pop() : null;
   if (!url || !slug || !raw.displayName || !raw.startDate || !raw.timezone || raw.hideDate) return null;
+  if (raw.venue?.country && raw.venue.country.toUpperCase() !== "IN") return null;
 
   const start = Date.parse(raw.startDate);
   const end = raw.endDate ? Date.parse(raw.endDate) : Number.NaN;
@@ -63,8 +64,8 @@ export function normalizeTicketFairy(raw: TfEvent, now: Date): Listing | null {
   );
   if (!slots.length) return null;
 
-  const venue = raw.venue?.hidden ? { city: raw.venue.city, country: raw.venue.country } : raw.venue;
-  const full = venue as TfEvent["venue"];
+  // A hidden venue is shown by city only.
+  const full: TfEvent["venue"] = raw.venue?.hidden ? { city: raw.venue.city } : raw.venue;
   const lat = toNumber(full?.latitude);
   const lon = toNumber(full?.longitude);
   const amount = toNumber(raw.startingPrice?.amount);
@@ -86,7 +87,6 @@ export function normalizeTicketFairy(raw: TfEvent, now: Date): Listing | null {
       venue: full?.name?.trim() || null,
       city: cityName(full?.city),
       state: full?.state?.trim() || null,
-      countryCode: full?.country?.toUpperCase() || null,
       coordinates: lat !== null && lon !== null && (lat !== 0 || lon !== 0) ? { lat, lon } : null,
       category,
       genre: label,
@@ -99,6 +99,7 @@ export function normalizeTicketFairy(raw: TfEvent, now: Date): Listing | null {
 
 async function page(number: number): Promise<TfResponse> {
   const params = new URLSearchParams({
+    country: "IN",
     section_type: "upcoming",
     include: "paid_events,free_events",
     sort: "start_date",

@@ -16,7 +16,7 @@ export function ErrorState({ title, detail, retry }: { title: string; detail: st
       <Notice title={title} detail={detail}>
         {/* A plain link forces a fresh request. */}
         <a href={retry} className="button">Try again</a>
-        <Link href="/" className="button button-quiet">Tonight&apos;s shows</Link>
+        <Link href="/" className="button button-quiet">All shows</Link>
       </Notice>
     </div>
   );

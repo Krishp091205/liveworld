@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const result = await searchEvents(parseFilters({ date: "any" }));
+  const result = await searchEvents(parseFilters({}));
   const events = result.ok ? result.events : [];
   return [
     { url: base, changeFrequency: "hourly", priority: 1 },

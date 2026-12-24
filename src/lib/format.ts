@@ -24,20 +24,11 @@ export function formatPrice(event: Pick<LiveEvent, "priceRange" | "priceNote" | 
   if (range.min === 0 && range.max === 0) return "Free";
   try {
     // A fixed locale keeps the server and the browser in agreement.
-    const money = new Intl.NumberFormat("en", { style: "currency", currency: range.currency, maximumFractionDigits: 0 });
+    const money = new Intl.NumberFormat("en-IN", { style: "currency", currency: range.currency, maximumFractionDigits: 0 });
     if (range.min !== range.max) return `${money.format(range.min)} – ${money.format(range.max)}`;
     return event.source === "ticketfairy" ? `From ${money.format(range.min)}` : money.format(range.min);
   } catch {
     return null;
-  }
-}
-
-export function countryName(code: string | null): string | null {
-  if (!code) return null;
-  try {
-    return new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code;
-  } catch {
-    return code;
   }
 }
 
@@ -53,7 +44,7 @@ export function groupEvents(events: LiveEvent[]): EventGroup[] {
   const groups = new Map<string, EventGroup>();
   for (const event of events) {
     const city = event.city ?? "Place to be announced";
-    const key = `${city}|${event.countryCode ?? ""}`;
+    const key = city;
     const group = groups.get(key);
     if (group) {
       group.events.push(event);
@@ -61,7 +52,7 @@ export function groupEvents(events: LiveEvent[]): EventGroup[] {
       groups.set(key, {
         key,
         city,
-        region: countryName(event.countryCode) ?? "",
+        region: event.state && event.state !== city ? event.state : "",
         timezone: event.timezone,
         events: [event],
       });

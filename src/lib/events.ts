@@ -2,47 +2,56 @@ import "server-only";
 
 import { unstable_cache } from "next/cache";
 import { pickSlot, withSlot } from "./listings";
-import { fetchHelsinki } from "./sources/helsinki";
-import { fetchParis } from "./sources/paris";
-import { fetchTicketFairy } from "./sources/ticketfairy";
-import {
-  normalizeTicketmaster,
-  requestTicketmaster,
-  ticketmasterKey,
-  ticketmasterParams,
-  type TmEvent,
-} from "./sources/ticketmaster";
 import { matchesFilters } from "./queries";
-import { endOf, matchesDate } from "./time";
-import type { ApiError, EventResult, EventsResult, Filters, Listing, LiveEvent, SourceId, SourceStatus } from "./types";
+import { allEventsKey, fetchAllEvents } from "./sources/allevents";
+import { fetchTicketFairy } from "./sources/ticketfairy";
+import { fetchVenue } from "./sources/venues";
+import { endOf } from "./time";
+import type { ApiError, CategoryKey, EventResult, EventsResult, Filters, Listing, LiveEvent, SourceId, SourceStatus } from "./types";
 
-/** Open feeds are downloaded again at most once an hour. */
-const REFRESH_SECONDS = 3600;
-
+const HOUR = 3600;
 type Feed = { fetchedAt: string; listings: Listing[] };
-type OpenSource = Exclude<SourceId, "ticketmaster">;
-
-const loaders: Record<OpenSource, (now: Date) => Promise<Listing[]>> = {
-  ticketfairy: fetchTicketFairy,
-  paris: fetchParis,
-  helsinki: fetchHelsinki,
-};
 
 /**
  * The slim result is cached, not the raw download. If a refresh throws, Next.js keeps serving the
  * last good copy, so one feed being down never empties the page.
  */
-const loadFeed = unstable_cache(
-  async (source: OpenSource): Promise<Feed> => {
-    const now = new Date();
-    return { fetchedAt: now.toISOString(), listings: await loaders[source](now) };
-  },
-  ["liveworld-feed-v1"],
-  { revalidate: REFRESH_SECONDS, tags: ["feeds"] }
-);
+function cached(id: SourceId, load: (now: Date) => Promise<Listing[]>, seconds: number) {
+  return unstable_cache(
+    async (): Promise<Feed> => {
+      const now = new Date();
+      return { fetchedAt: now.toISOString(), listings: await load(now) };
+    },
+    ["liveworld-india-v1", id],
+    { revalidate: seconds, tags: ["feeds", `feed-${id}`] }
+  );
+}
 
-async function openFeeds(): Promise<{ listings: Listing[]; sources: SourceStatus[] }> {
-  const ids = Object.keys(loaders) as OpenSource[];
+const feeds: Record<SourceId, () => Promise<Feed>> = {
+  // Paid by the call, so once a day.
+  allevents: cached("allevents", fetchAllEvents, 24 * HOUR),
+  ticketfairy: cached("ticketfairy", fetchTicketFairy, HOUR),
+  bic: cached("bic", (now) => fetchVenue("bic", now), HOUR),
+  mog: cached("mog", (now) => fetchVenue("mog", now), HOUR),
+};
+
+export function activeSources(): SourceId[] {
+  return (Object.keys(feeds) as SourceId[]).filter((id) => id !== "allevents" || allEventsKey());
+}
+
+/** Requests that arrive together share one download. Without this, each would spend AllEvents credits. */
+const running = new Map<SourceId, Promise<Feed>>();
+
+function loadFeed(id: SourceId): Promise<Feed> {
+  const current = running.get(id);
+  if (current) return current;
+  const next = feeds[id]().finally(() => running.delete(id));
+  running.set(id, next);
+  return next;
+}
+
+async function loadAll(): Promise<{ listings: Listing[]; sources: SourceStatus[] }> {
+  const ids = activeSources();
   const settled = await Promise.allSettled(ids.map((id) => loadFeed(id)));
   const listings: Listing[] = [];
   const sources = settled.map((result, index): SourceStatus => {
@@ -63,47 +72,22 @@ const nothingLoaded: ApiError = {
   detail: "None of the sources could be reached just now. Try again in a few minutes.",
 };
 
-function byStart(a: LiveEvent, b: LiveEvent): number {
-  return (a.dateTime ?? a.localDate ?? "9999").localeCompare(b.dateTime ?? b.localDate ?? "9999");
-}
-
 export async function searchEvents(filters: Filters, now = new Date()): Promise<EventsResult> {
-  const withTicketmaster = ticketmasterKey() !== null;
-  const [open, tm] = await Promise.all([
-    openFeeds(),
-    withTicketmaster
-      ? requestTicketmaster<{ _embedded?: { events?: TmEvent[] } }>("/events.json", ticketmasterParams(filters, now))
-      : null,
-  ]);
-
-  const sources = [...open.sources];
-  const events = open.listings
-    .map((listing) => pickSlot(listing, filters.date, now))
-    .filter((event): event is LiveEvent => event !== null && matchesFilters(event, filters));
-
-  if (tm) {
-    if (!tm.ok) console.error("[liveworld] Ticketmaster failed:", tm.error.title);
-    const found = tm.ok
-      ? (tm.data._embedded?.events ?? [])
-          .map(normalizeTicketmaster)
-          .filter((event): event is LiveEvent => event !== null && matchesDate(event, filters.date, now))
-      : [];
-    events.push(...found);
-    sources.unshift({ id: "ticketmaster", ok: tm.ok, count: found.length, fetchedAt: tm.ok ? now.toISOString() : null });
-  }
-
+  const { listings, sources } = await loadAll();
   if (sources.every((source) => !source.ok)) return { ok: false, error: nothingLoaded };
 
-  const countries = new Set(open.listings.map((listing) => listing.event.countryCode));
-  for (const event of events) countries.add(event.countryCode);
-  if (filters.country) countries.add(filters.country);
+  const events = listings
+    .map((listing) => pickSlot(listing, filters.date, now))
+    .filter((event): event is LiveEvent => event !== null && matchesFilters(event, filters))
+    .sort((a, b) => (a.dateTime ?? "9999").localeCompare(b.dateTime ?? "9999"));
 
-  return {
-    ok: true,
-    events: events.sort(byStart),
-    countries: [...countries].filter((code): code is string => Boolean(code && /^[A-Z]{2}$/.test(code))),
-    sources,
-  };
+  // Choices for the filters come from everything still ahead, not only what is showing.
+  const ahead = listings.filter((listing) => pickSlot(listing, "any", now));
+  const cities = new Set(ahead.map((listing) => listing.event.city).filter((city): city is string => city !== null));
+  if (filters.city) cities.add(filters.city);
+  const categories = new Set(ahead.map((listing) => listing.event.category).filter((item): item is CategoryKey => item !== null));
+
+  return { ok: true, events, cities: [...cities].sort(), categories: [...categories], sources };
 }
 
 const notFound: ApiError = {
@@ -121,23 +105,13 @@ export async function getEventById(rawId: string, now = new Date()): Promise<Eve
   } catch {
     return { ok: false, error: notFound };
   }
-  if (/^(tf|paris|hel)-/.test(id)) {
-    const { listings, sources } = await openFeeds();
-    const listing = listings.find((item) => item.event.id === id);
-    if (!listing) {
-      return { ok: false, error: sources.some((source) => !source.ok) ? nothingLoaded : notFound };
-    }
-    const next = listing.slots.find((slot) => endOf(slot.start, slot.end) > now.getTime()) ?? listing.slots.at(-1);
-    return next ? { ok: true, event: withSlot(listing, next) } : { ok: false, error: notFound };
-  }
-
-  if (!/^[A-Za-z0-9_-]{1,80}$/.test(id)) return { ok: false, error: notFound };
-  const result = await requestTicketmaster<TmEvent>(`/events/${encodeURIComponent(id)}.json`);
-  if (!result.ok) return result;
-  const event = normalizeTicketmaster(result.data);
-  return event ? { ok: true, event } : { ok: false, error: notFound };
+  const { listings, sources } = await loadAll();
+  const listing = listings.find((item) => item.event.id === id);
+  if (!listing) return { ok: false, error: sources.some((source) => !source.ok) ? nothingLoaded : notFound };
+  const next = listing.slots.find((slot) => endOf(slot.start, slot.end) > now.getTime()) ?? listing.slots.at(-1);
+  return next ? { ok: true, event: withSlot(listing, next) } : { ok: false, error: notFound };
 }
 
 export async function sourceReport(): Promise<SourceStatus[]> {
-  return (await openFeeds()).sources;
+  return (await loadAll()).sources;
 }

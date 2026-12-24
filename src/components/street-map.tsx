@@ -6,11 +6,14 @@ import type { GeoJSONSource, Map as MapLibreMap, StyleSpecification } from "mapl
 import { formatLocalDate, formatLocalTime, formatPrice } from "@/lib/format";
 import type { LiveEvent } from "@/lib/types";
 
-/** Street tiles sit on top of a built-in land shape, so the map still reads if the tiles are blocked. */
+/**
+ * From far away the map shows our own outline of India, with the border as India draws it. Street tiles
+ * take over only at city scale, where no national border is in view.
+ */
 const STYLE: StyleSpecification = {
   version: 8,
   sources: {
-    land: { type: "geojson", data: "/land.json" },
+    land: { type: "geojson", data: "/india.json" },
     streets: {
       type: "raster",
       tiles: ["a", "b", "c"].map((host) => `https://${host}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png`),
@@ -20,9 +23,9 @@ const STYLE: StyleSpecification = {
     },
   },
   layers: [
-    { id: "sea", type: "background", paint: { "background-color": "#a9c4d4" } },
+    { id: "sea", type: "background", paint: { "background-color": "#c2cfd8" } },
     { id: "land", type: "fill", source: "land", paint: { "fill-color": "#f7fafb" } },
-    { id: "streets", type: "raster", source: "streets" },
+    { id: "streets", type: "raster", source: "streets", minzoom: 9 },
   ],
 };
 
@@ -59,7 +62,7 @@ function popupFor(events: LiveEvent[]): HTMLElement {
   return root;
 }
 
-export function WorldMap({ events, listHref }: { events: LiveEvent[]; listHref: string }) {
+export function StreetMap({ events, listHref }: { events: LiveEvent[]; listHref: string }) {
   const container = useRef<HTMLDivElement | null>(null);
   const [state, setState] = useState<"loading" | "ready" | "failed">("loading");
   const mapped = useMemo(() => events.filter((event) => event.coordinates), [events]);
@@ -78,9 +81,10 @@ export function WorldMap({ events, listHref }: { events: LiveEvent[]; listHref: 
         const active = new maplibre.Map({
           container: container.current,
           style: STYLE,
-          center: [10, 25],
-          zoom: 1,
-          minZoom: 0.5,
+          center: [80, 22.5],
+          zoom: 3.4,
+          minZoom: 2.8,
+          maxBounds: [[55, -2], [109, 44]],
           maxZoom: 16,
           dragRotate: false,
           cooperativeGestures: true,
@@ -112,7 +116,9 @@ export function WorldMap({ events, listHref }: { events: LiveEvent[]; listHref: 
 
           const bounds = new maplibre.LngLatBounds();
           for (const { coordinates } of mapped) if (coordinates) bounds.extend([coordinates.lon, coordinates.lat]);
-          active.fitBounds(bounds, { padding: 60, maxZoom: 12, animate: false });
+          // One city fills the map; anything wider shows the whole country.
+          const wide = bounds.getEast() - bounds.getWest() > 1 || bounds.getNorth() - bounds.getSouth() > 1;
+          active.fitBounds(wide ? [[68.1, 6.7], [97.4, 37.1]] : bounds, { padding: wide ? 16 : 60, maxZoom: 13, animate: false });
 
           const open = (at: [number, number], ids: string[]) => {
             const found = ids.map((id) => byId.get(id)).filter((event): event is LiveEvent => Boolean(event));
@@ -178,7 +184,7 @@ export function WorldMap({ events, listHref }: { events: LiveEvent[]; listHref: 
       </p>
       <div className="relative overflow-hidden rounded-lg">
         <div ref={container} className="h-[65svh] min-h-96 w-full" role="region" aria-label="Map of shows" />
-        {state === "loading" ? <div className="absolute inset-0 grid place-items-center bg-[#a9c4d4] font-semibold">Loading the map</div> : null}
+        {state === "loading" ? <div className="absolute inset-0 grid place-items-center bg-line font-semibold">Loading the map</div> : null}
       </div>
     </div>
   );

@@ -1,8 +1,8 @@
 # LIVEWORLD
 
-What's on tonight, city by city. A live guide to gigs, club nights and theatre around the world, shown in each venue's own time.
+What's on across India. Gigs, comedy, theatre, film and talks, from real listings that update every day.
 
-It runs on real listings from public event feeds and **needs no API key**.
+It runs without any API key. Adding an AllEvents key fills in the large cities.
 
 ```bash
 npm install
@@ -11,65 +11,65 @@ npm run dev      # http://localhost:3000
 
 ## What it does
 
-- **Night map.** Drag through the next 24 hours, watch night cross the planet, and see which cities light up with shows.
-- **Guide.** Shows grouped by city, soonest first. Filter by date, type, country, or search an artist, venue or city.
-- **Street map.** Every show as a clustered pin.
-- **Event pages.** Local time, place, price, ticket link, calendar file and share button.
+- **India map.** Drag through the next three weeks and see which cities have shows on each day.
+- **Guide.** Shows grouped by city, soonest first. Filter by date, type or city, or search an artist, show or venue.
+- **Street map.** Every show with a known position.
+- **Event pages.** Time, place, price in rupees, ticket link, calendar file and share button.
 
 ## Where the data comes from
 
-| Source | Covers | Key | Licence |
+| Source | Covers | Key | Refreshed |
 | --- | --- | --- | --- |
-| [Ticket Fairy](https://www.ticketfairy.com/developers) | Club nights and festivals worldwide | None | Public API |
-| [Ville de Paris](https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/) | Paris | None | ODbL |
-| [City of Helsinki](https://dev.hel.fi/apis/linkedevents/) | Helsinki region | None | CC BY 4.0 |
-| [Ticketmaster](https://developer.ticketmaster.com) | Worldwide | Free, optional | API terms |
+| [AllEvents](https://developer.allevents.in) | Concerts, comedy and theatre in 8 large cities | Yes | Daily |
+| [Ticket Fairy](https://www.ticketfairy.com/developers) | Club nights and festivals | None | Hourly |
+| [Bangalore International Centre](https://bangaloreinternationalcentre.org) | Music, film and talks | None | Hourly |
+| [Museum of Goa](https://museumofgoa.com) | Film, talks and workshops | None | Hourly |
 
-Without a Ticketmaster key, coverage is deepest in Paris, Helsinki and the Tulum area, with single shows elsewhere. Adding the key is the biggest upgrade available.
+Without the key, expect a short list, mostly in Bengaluru, Goa and Delhi.
+
+### AllEvents credits
+
+The free trial is 100 credits, given once. The site makes one call per city per day, so 8 by default. At one credit a call, as in the AllEvents documentation, a trial lasts about 12 days. After that, choose a paid plan or remove the key. Fewer cities in `ALLEVENTS_CITIES` use fewer credits. Set the key only for Production in Vercel, so previews do not spend it.
+
+Their terms ask for the "Data from AllEvents" link and the untouched event links. Both are built in, so keep them.
 
 ### How it stays fresh
 
-- Open feeds are downloaded again once they are an hour old, when someone visits. Ticketmaster answers are kept for seven minutes.
+- Feeds that are out of date are downloaded again on the next visit.
 - On Vercel, a daily job calls `/api/status`, so the data also refreshes on days with no visitors.
 - If a feed fails, its last good copy stays up. With no copy, the page says a source is missing.
-- `/api/status` shows the health, size and age of each open feed.
+- `/api/status` shows the health, size and age of each feed.
 
 ### Rules for listings
 
 - Nothing is invented. A missing price or image stays missing.
-- Exhibitions, courses, tours and bookings longer than two days are left out.
-- "Tonight" means tonight at the venue: from 4 PM, and past midnight until 5 AM.
-- Paris publishes summer UTC offsets all year, so times are worked out again from the clock time.
-- Helsinki's feed includes support groups and health sessions. Those are filtered out.
-- Helsinki photos appear only when licensed CC BY.
+- Exhibitions and anything longer than two days are left out.
+- "Tonight" runs from 4 PM, and past midnight until 5 AM.
+- City names are unified: Bangalore is Bengaluru, New Delhi is Delhi.
 
-## Settings
+### Add a venue
 
-All optional. See `.env.example`.
+Many Indian venues run The Events Calendar on WordPress, which has a public feed. If `https://<site>/wp-json/tribe/events/v1/events` answers with JSON, add the venue to `src/lib/sources/venues.ts`, `sources/info.ts`, `events.ts`, the `SourceId` type, and its image host to `next.config.ts`.
 
-| Variable | Purpose |
-| --- | --- |
-| `TICKETMASTER_API_KEY` | Adds Ticketmaster. Server only. |
-| `NEXT_PUBLIC_SITE_URL` | Address used in share links and the sitemap. |
-| `NEXT_PUBLIC_AFFILIATE_LINKS` | `true` shows the affiliate disclosure. |
+## The map border
+
+Both maps use Natural Earth's Indian view of the national border. Street tiles draw borders differently, so they load only at city zoom, with no national border in view.
 
 ## Deploy
 
-Import the repository in Vercel and deploy. No settings are required. `vercel.json` holds the daily job.
+Import the repository in Vercel and deploy. No settings are required. Add `ALLEVENTS_API_KEY` when you have one. `vercel.json` holds the daily job.
 
 ## Code map
 
 ```
-src/lib/sources/   one file per feed: download it and turn it into one shape
+src/lib/sources/   one file per kind of feed: download it and turn it into one shape
 src/lib/events.ts  merges the feeds, caches them, runs searches
+src/lib/india.ts   cities and the map projection
 src/lib/time.ts    time zones, "tonight" and "this weekend"
-src/lib/sun.ts     where it is night
 src/components/    interface
 src/app/           pages, API routes, sitemap, share image
 tests/             unit tests, using trimmed copies of real responses
 ```
-
-To add a feed, write `src/lib/sources/<name>.ts` returning `Listing[]`, then register it in `events.ts` and `sources/info.ts`.
 
 ```bash
 npm run check    # types, lint, tests and a production build

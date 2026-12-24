@@ -6,23 +6,23 @@ import { cityName, tidy } from "@/lib/text";
 import type { LiveEvent } from "@/lib/types";
 
 const event = {
-  id: "tf-a", source: "ticketfairy", name: "Björk, live; one night", venue: "Sala", city: "São Paulo", countryCode: "BR",
+  id: "tf-a", source: "ticketfairy", name: "Björk, live; one night", venue: "Sala", city: "Bengaluru", state: "Karnataka",
   category: "music", genre: "Concert", attractions: [], url: "https://example.com/a",
   dateTime: "2026-12-24T22:00:00.000Z", endDate: null,
 } as unknown as LiveEvent;
 
 describe("filters", () => {
   it("falls back to safe defaults", () => {
-    expect(parseFilters({ date: "never", category: "x", country: "<b", show: "-5" })).toMatchObject({ date: "tonight", category: "", country: "", show: 40 });
+    expect(parseFilters({ date: "never", category: "x", show: "-5" })).toMatchObject({ date: "any", category: "", show: 40 });
   });
   it("round-trips through the address", () => {
-    const filters = parseFilters({ city: "São Paulo", date: "week", view: "map" });
+    const filters = parseFilters({ city: "Delhi", date: "week", view: "map" });
     const back = parseFilters(Object.fromEntries(new URL(hrefFor(filters), "http://x").searchParams));
     expect(back).toEqual(filters);
   });
   it("finds names without their accents", () => {
-    expect(matchesFilters(event, parseFilters({ q: "bjork", city: "sao paulo" }))).toBe(true);
-    expect(matchesFilters(event, parseFilters({ q: "bjork", country: "FR" }))).toBe(false);
+    expect(matchesFilters(event, parseFilters({ q: "bjork karnataka", city: "bengaluru" }))).toBe(true);
+    expect(matchesFilters(event, parseFilters({ q: "bjork", city: "Mumbai" }))).toBe(false);
   });
 });
 
@@ -33,8 +33,10 @@ describe("text", () => {
     expect(formatPrice({ source: "ticketfairy", priceNote: null, priceRange: { currency: "INR", min: 499, max: 499 } })).toBe("From ₹499");
   });
   it("cleans feed text", () => {
-    expect(cityName("PARIS")).toBe("Paris");
-    expect(tidy("<b>Hi</b>  there")).toBe("Hi there");
+    expect(cityName("PUNE")).toBe("Pune");
+    expect(cityName("bangalore")).toBe("Bengaluru");
+    expect(cityName("New Delhi")).toBe("Delhi");
+    expect(tidy("<b>Rock</b>  &#038; roll")).toBe("Rock & roll");
   });
 });
 

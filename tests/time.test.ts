@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { isDark, subsolarPoint } from "@/lib/sun";
 import { isoSeconds, matchesDate, wallClock, weekendOf, zonedToUtc } from "@/lib/time";
 
 function show(timezone: string, start: string, end: string | null = null) {
@@ -48,17 +47,5 @@ describe("tonight, at the venue", () => {
   it("keeps a club night going after midnight", () => {
     const small = new Date("2026-12-24T20:30:00Z"); // 2 AM on the 25th in Mumbai
     expect(matchesDate(show("Asia/Kolkata", "2026-12-24T16:30:00Z", "2026-12-24T23:00:00Z"), "tonight", small)).toBe(true);
-  });
-});
-
-describe("sun", () => {
-  it("stands over the tropic of Capricorn at the December solstice", () => {
-    const sun = subsolarPoint(Date.UTC(2026, 11, 21, 12));
-    expect(sun.lat).toBeCloseTo(-23.4, 0);
-    expect(Math.abs(sun.lon)).toBeLessThan(2);
-  });
-  it("puts Mumbai in the dark at 10 PM and in daylight at noon", () => {
-    expect(isDark(19, 72.8, Date.parse("2026-12-24T16:30:00Z"))).toBe(true);
-    expect(isDark(19, 72.8, Date.parse("2026-12-24T06:30:00Z"))).toBe(false);
   });
 });

@@ -1,15 +1,14 @@
-export type CategoryKey = "music" | "sports" | "arts" | "family";
+export type CategoryKey = "music" | "comedy" | "stage" | "talks" | "family" | "sports";
 
 export type DateFilter = "tonight" | "weekend" | "week" | "any";
 
-export type SourceId = "ticketmaster" | "ticketfairy" | "paris" | "helsinki";
+export type SourceId = "allevents" | "ticketfairy" | "bic" | "mog";
 
 export interface Filters {
   q: string;
   category: CategoryKey | "";
   date: DateFilter;
   city: string;
-  country: string;
   view: "list" | "map";
   /** How many rows to show when a single city is open. */
   show: number;
@@ -45,7 +44,6 @@ export interface LiveEvent {
   venue: string | null;
   city: string | null;
   state: string | null;
-  countryCode: string | null;
   coordinates: Coordinates | null;
   category: CategoryKey | null;
   genre: string | null;
@@ -93,7 +91,7 @@ export interface ApiError {
 }
 
 export type EventsResult =
-  | { ok: true; events: LiveEvent[]; countries: string[]; sources: SourceStatus[] }
+  | { ok: true; events: LiveEvent[]; cities: string[]; categories: CategoryKey[]; sources: SourceStatus[] }
   | { ok: false; error: ApiError };
 
 export type EventResult = { ok: true; event: LiveEvent } | { ok: false; error: ApiError };

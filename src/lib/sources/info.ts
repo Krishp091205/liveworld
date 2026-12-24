@@ -1,33 +1,9 @@
 import type { SourceId } from "../types";
 
-/** Who each listing comes from and how to credit it. Shown on cards and in the footer. */
-export const SOURCES: Record<SourceId, { name: string; home: string; licence: string | null; covers: string; action: string }> = {
-  ticketmaster: {
-    name: "Ticketmaster",
-    home: "https://www.ticketmaster.com",
-    licence: null,
-    covers: "Worldwide",
-    action: "Buy tickets",
-  },
-  ticketfairy: {
-    name: "Ticket Fairy",
-    home: "https://www.ticketfairy.com",
-    licence: null,
-    covers: "Club nights and festivals worldwide",
-    action: "Get tickets",
-  },
-  paris: {
-    name: "Ville de Paris, Que faire à Paris",
-    home: "https://opendata.paris.fr/explore/dataset/que-faire-a-paris-/",
-    licence: "ODbL",
-    covers: "Paris",
-    action: "See event page",
-  },
-  helsinki: {
-    name: "City of Helsinki, Linked Events",
-    home: "https://api.hel.fi/linkedevents/v1/",
-    licence: "CC BY 4.0",
-    covers: "Helsinki region",
-    action: "See event page",
-  },
+/** Who each listing comes from and how to credit it. Shown on event pages and in the footer. */
+export const SOURCES: Record<SourceId, { name: string; home: string; covers: string; action: string }> = {
+  allevents: { name: "Data from AllEvents", home: "https://allevents.in", covers: "Concerts, comedy and theatre in large cities. Updated daily", action: "Get tickets" },
+  ticketfairy: { name: "Ticket Fairy", home: "https://www.ticketfairy.com", covers: "Club nights and festivals", action: "Get tickets" },
+  bic: { name: "Bangalore International Centre", home: "https://bangaloreinternationalcentre.org", covers: "Music, film and talks in Bengaluru", action: "See event page" },
+  mog: { name: "Museum of Goa", home: "https://museumofgoa.com", covers: "Film, talks and workshops in Goa", action: "See event page" },
 };

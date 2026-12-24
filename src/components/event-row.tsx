@@ -13,13 +13,13 @@ export function EventRow({ event, now, showDate }: { event: LiveEvent; now: Date
     <li className="border-t border-line first:border-t-0">
       <Link
         href={`/events/${encodeURIComponent(event.id)}`}
-        className="group grid grid-cols-[4.25rem_minmax(0,1fr)_auto] items-start gap-x-3 px-3 py-3.5 transition-colors sm:grid-cols-[5.5rem_4.5rem_minmax(0,1fr)_auto] sm:gap-x-4 sm:px-4 [@media(hover:hover)]:hover:bg-white"
+        className="group grid grid-cols-[4.75rem_minmax(0,1fr)_auto] items-start gap-x-3 px-3 py-3.5 transition-colors sm:grid-cols-[5.5rem_4.5rem_minmax(0,1fr)_auto] sm:gap-x-4 sm:px-4 [@media(hover:hover)]:hover:bg-white"
       >
         <span className="pt-0.5">
           <span className="poster block text-2xl tabular-nums sm:text-[1.75rem]">
             {clock}<span className="ml-0.5 text-sm font-bold">{half}</span>
           </span>
-          {showDate ? <span className="mt-1 block text-sm text-ink-2">{formatLocalDate(event.localDate)}</span> : null}
+          {showDate ? <span className="mt-1 block whitespace-nowrap text-sm text-ink-2">{formatLocalDate(event.localDate)}</span> : null}
         </span>
         <span className="relative hidden h-[4.5rem] w-[4.5rem] overflow-hidden rounded bg-night sm:block">
           <EventImage src={event.imageUrl} category={event.category} sizes="72px" />

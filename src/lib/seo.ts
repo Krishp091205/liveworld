@@ -25,7 +25,7 @@ export function eventJsonLd(event: LiveEvent, base: string) {
         "@type": "PostalAddress",
         addressLocality: event.city ?? undefined,
         addressRegion: event.state ?? undefined,
-        addressCountry: event.countryCode ?? undefined,
+        addressCountry: "IN",
       },
       geo: event.coordinates
         ? { "@type": "GeoCoordinates", latitude: event.coordinates.lat, longitude: event.coordinates.lon }
